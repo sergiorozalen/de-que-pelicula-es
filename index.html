@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿De qué película es?</title>
+<meta name="description" content="Cinco frases de películas famosas al día. ¿Sabes de qué película es cada una?">
+<meta property="og:title" content="¿De qué película es?">
+<meta property="og:description" content="Cinco frases de películas famosas al día. ¿Sabes de qué película es cada una?">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#9c1428">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Literata;src:url(fuentes/literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url(fuentes/familjen-grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--bg:#9c1428;--deep:#1a1013;--on:#fff;--paper:#fff;--ink:#22100f;--soft:#6d5555;--line:#e3d2d0;--sun:#ffd23f;--ok:#0b6b4f;--no:#b3203a;--foc:#9c1428}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#4d0a16;--deep:#0d0709;--paper:#26181b;--ink:#fff3ef;--soft:#d6bdba;--line:#6b4a4d;--ok:#7fe0bd;--no:#ff9fae;--foc:#ffd23f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#4d0a16;--deep:#0d0709;--paper:#26181b;--ink:#fff3ef;--soft:#d6bdba;--line:#6b4a4d;--ok:#7fe0bd;--no:#ff9fae;--foc:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:500 17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:780px;margin:auto;padding:22px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px}
+h1{font:700 clamp(32px,6vw,46px)/1.05 Literata,Georgia,serif;margin:0}
+header p{margin:0}
+#shelf{--hole:repeating-linear-gradient(90deg,transparent 0 7px,#fff3ef 7px 17px,transparent 17px 24px);display:flex;gap:6px;height:164px;margin-top:20px;padding:24px 8px;border-radius:6px 6px 0 0;background:var(--hole) 0 8px/100% 9px no-repeat,var(--hole) 0 calc(100% - 8px)/100% 9px no-repeat,var(--deep)}
+.sp{flex:1;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#ffffff14;border:2px dashed #ffffff66;font-weight:700;font-size:24px;overflow:hidden}
+.sp.now{border:3px solid var(--sun)}
+.sp.done{border:0;color:#fff}
+.sp.done span{writing-mode:vertical-rl;font:700 14px/1.15 Literata,Georgia,serif;max-height:108px;text-align:center}
+#card{background:var(--paper);color:var(--ink);padding:clamp(20px,5vw,40px);border-radius:0 0 6px 6px}
+.top{display:flex;justify-content:space-between;gap:12px;color:var(--soft)}
+.top b{color:var(--ink)}
+blockquote{margin:18px 0 24px;font:500 clamp(24px,4.6vw,34px)/1.32 Literata,Georgia,serif;text-wrap:pretty;white-space:pre-line}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 220px;font:inherit;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:6px;padding:10px 14px;min-height:50px}
+input::placeholder{color:var(--soft);opacity:1}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:6px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--sun);border-color:var(--sun);color:#22100f}
+button:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--foc);outline-offset:3px}
+.help{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.clues{margin:0 0 20px;padding:0;list-style:none}.clues li{padding:9px 0;border-top:1px solid var(--line)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.opts button{text-align:left;min-height:64px;line-height:1.25}.opts small{display:block;font-weight:500;font-size:15px;color:var(--soft)}
+#msg{min-height:26px;margin:12px 0 0;color:var(--no);font-weight:700}
+.res{font-weight:700;margin:0}.good{color:var(--ok)}.bad{color:var(--no)}
+h2{font:700 clamp(26px,5vw,36px)/1.1 Literata,Georgia,serif;margin:4px 0 6px}
+.note{color:var(--soft);font-size:15px;margin:10px 0}.note a{color:inherit}
+.score{font:700 72px/1 Literata,Georgia,serif;margin:8px 0}.score small{font-size:22px}
+.list{list-style:none;padding:0;margin:18px 0}.list li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+footer{margin-top:20px;font-size:15px}footer p{margin:0 0 6px;max-width:68ch}
+@media(max-width:480px){#shelf{height:146px}.sp.done span{font-size:13px;max-height:88px}}
+</style></head><body><main>
+<header><h1>¿De qué película es?</h1><p id="day"></p></header>
+<div id="shelf" role="img" aria-label="Tira de película con el progreso de la ronda"></div>
+<section id="card"></section>
+<footer><p>Sin ayuda ganas 100 puntos. Cada pista o fallo resta 25, y con las cuatro opciones a la vista el acierto vale 25.</p>
+<p>Hay 200 frases de 164 películas. Las extranjeras están en español y pueden variar respecto al doblaje; al responder verás la frase original.</p></footer>
+</main>
+<script src="frases.js"></script>
+<script>{
+const $=i=>document.getElementById(i),card=$('card'),N=5;
+const d0=new Date(),today=Math.round((Date.UTC(d0.getFullYear(),d0.getMonth(),d0.getDate())-Date.UTC(2026,11,28))/864e5);
+const mod=(a,b)=>(a%b+b)%b,load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const fresh=(r,p)=>({day:today,r,practice:p,i:0,lv:0,pts:[],ans:false,ok:false});
+let s,msg='';
+const TONO=['#c8321f','#0b7a75','#8a4b08','#6b2a86','#33506b','#a3194b','#4f5d1a','#7d1020','#1f6b3a','#5b3a1e'],IDS=Object.keys(PELIS);
+const book=i=>{const f=FRASES[mod(s.r*N+i,FRASES.length)],l=PELIS[f.b];return{...l,...f,k:l.k,c:[l.c,f.c],h:TONO[IDS.indexOf(f.b)%TONO.length]}};
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w&&!/^(el|la|los|las|un|una|de|del|y|en|the|of)$/.test(w)).join(' ');
+const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+const near=(g,t)=>{t=norm(t);return !!g&&dist(g,t)<=(/^\d+$/.test(t)?0:Math.floor(t.length/6))};
+const shuffle=(b)=>{const l=[[b.t,b.a],...b.o],k=mod(b.q.length*7+b.t.length,4);[l[0],l[k]]=[l[k],l[0]];return l};
+const worth=()=>[100,75,50,25][s.lv];
+function finish(ok){s.ans=true;s.ok=ok;s.pts.push(ok?worth():0);
+ if(!s.practice&&s.pts.length===N){const h=load('peliculas-racha')||{n:0,last:null};if(h.last!==s.day)save('peliculas-racha',{n:h.last===s.day-1?h.n+1:1,last:s.day})}
+ msg='';keep();draw('next')}
+function keep(){if(!s.practice)save('peliculas-hoy-1',s)}
+function help(m){s.lv++;msg=m||'';keep();draw(s.lv===3?'opt0':'guess')}
+function guess(v){const g=norm(v),b=book(s.i);if(!g)return;
+ if([b.t,...(b.k||[])].some(t=>near(g,t)))return finish(true);
+ const au=norm(b.a);if(b.a!=='Anónimo'&&(near(g,au)||g===au.split(' ').pop())){msg='La dirección es correcta. ¿Y la película?';return draw('guess')}
+ help(`«${v.trim()}» no es.`+(s.lv<2?' Aquí tienes una pista.':' Elige entre estas cuatro.'))}
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+function shelf(){$('shelf').replaceChildren(...Array.from({length:N},(_,i)=>{const dn=i<s.pts.length,b=book(i),e=el('div',{className:'sp '+(dn?'done':i===s.i?'now':'')},el('span',{textContent:dn?b.t:i+1}));if(dn)e.style.background=s.pts[i]?b.h:'#596080';return e}))}
+function draw(f){shelf();$('day').textContent=s.practice?'Ronda de práctica':'Ronda de hoy, '+d0.toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+ card.replaceChildren();if(s.i>=N)return end(f);
+ const b=book(s.i),sum=s.pts.reduce((a,c)=>a+c,0);
+ card.append(el('div',{className:'top'},el('span',{textContent:`Frase ${s.i+1} de ${N}`}),el('span',{},s.ans?'Llevas ':'Vale ',el('b',{textContent:(s.ans?sum:worth())+' puntos'}))),el('blockquote',{textContent:b.q}));
+ if(s.ans){card.append(el('p',{className:'res '+(s.ok?'good':'bad'),textContent:s.ok?`¡Acertaste! +${s.pts[s.pts.length-1]} puntos`:'Esta vez no. Era:'}),el('h2',{textContent:b.t}),el('p',{textContent:`${b.a}, ${b.y}`,style:'margin:0'}));
+  const n=el('p',{className:'note',textContent:`¿Quién lo dice? ${b.n} `+(b.v&&b.v!==b.q?`Original: «${b.v}» `:'')});n.append(el('a',{href:'https://es.wikipedia.org/w/index.php?search='+encodeURIComponent(`${b.t} película ${b.y}`),target:'_blank',rel:'noopener',textContent:'Buscar la película en Wikipedia'}));
+  card.append(n,el('button',{id:'next',className:'main',textContent:s.i<N-1?'Siguiente frase':'Ver resultado',onclick(){s.i++;s.lv=0;s.ans=false;keep();draw(s.i<N?'guess':'share')}}))}
+ else{if(s.lv)card.append(el('ul',{className:'clues'},...b.c.slice(0,Math.min(s.lv,2)).map(c=>el('li',{textContent:c}))));
+  if(s.lv<3){const inp=el('input',{id:'guess',placeholder:'Título de la película',autocomplete:'off',ariaLabel:'Título de la película'});
+   card.append(el('form',{onsubmit(e){e.preventDefault();guess(inp.value)}},inp,el('button',{className:'main',textContent:'Comprobar'})),
+   el('div',{className:'help'},...(s.lv<2?[el('button',{id:'clue',textContent:'Dame una pista',onclick:()=>help()})]:[]),el('button',{id:'four',textContent:'Ver 4 opciones',onclick(){s.lv=2;help()}})))}
+  else card.append(el('div',{className:'opts'},...shuffle(b).map((o,i)=>{const[t,a]=o;return el('button',{id:'opt'+i,onclick:()=>finish(t===b.t)},t,el('small',{textContent:a}))})));
+  card.append(el('p',{id:'msg',role:'status',textContent:msg}))}
+ if(f)$(f)?.focus({preventScroll:true})}
+function end(f){const sum=s.pts.reduce((a,c)=>a+c,0),h=load('peliculas-racha');
+ const sq=s.pts.map(p=>({100:'🟩',75:'🟨',50:'🟧',25:'🟥'}[p]||'⬛')).join(''),txt=`¿De qué película es? ${sum}/500\n${sq}`;
+ const say=el('p',{id:'msg',role:'status'});
+ card.append(el('p',{className:'res',textContent:sum>=400?'Rata de filmoteca':sum>=250?'Buen cinéfilo':sum>=100?'Público de palomitas':'Hay clásicos pendientes'}),el('p',{className:'score'},sum+'',el('small',{textContent:' de 500'})),
+ el('p',{style:'margin:0',textContent:s.practice?'La práctica no cuenta para la racha.':h?`Racha: ${h.n} ${h.n===1?'día':'días'}. Mañana hay otras cinco frases.`:'Mañana hay otras cinco frases.'}),
+ el('ul',{className:'list'},...s.pts.map((p,i)=>el('li',{},el('span',{textContent:book(i).t}),el('b',{textContent:p})))),
+ el('div',{className:'help'},el('button',{id:'share',className:'main',textContent:'Copiar resultado',async onclick(){try{await navigator.clipboard.writeText(txt);say.textContent='Copiado.'}catch{say.textContent=txt}}}),el('button',{id:'again',textContent:'Practicar otra ronda',onclick(){s=fresh(s.r+1,true);msg='';draw('guess')}})),say);
+ if(f)$(f)?.focus({preventScroll:true})}
+function start(d){const l=load('peliculas-hoy-1');s=d&&d.s&&d.s.day===today?d.s:l&&l.day===today?l:fresh(today,false);draw();if(d&&d.v&&$('guess'))$('guess').value=d.v}
+start();
+}</script></body></html>
