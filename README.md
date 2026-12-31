@@ -8,3 +8,5 @@ Es una web estática, sin compilación, servidor ni cookies. El progreso y la ra
 - **Añadir frases:** edita `frases.js`. Los campos están explicados en sus comentarios. Cada cinco frases seguidas forman una ronda.
 - **Contenido:** solo frases cortas, con la película, la dirección y quién las dice. Las películas tienen derechos: no añadas diálogos largos, imágenes, carteles ni audio.
 - **Publicarlo:** Settings > Pages > Deploy from a branch > `main` / root.
+
+La lista «Más juegos» se edita en `juegos.js` de [de-que-libro-es](https://github.com/sergiorozalen/de-que-libro-es).
