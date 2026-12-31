@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>¿De qué película es?</title>
-<meta name="description" content="Cinco frases de películas famosas al día. ¿Sabes de qué película es cada una?">
-<meta property="og:title" content="¿De qué película es?">
-<meta property="og:description" content="Cinco frases de películas famosas al día. ¿Sabes de qué película es cada una?">
+<title>Which film is it?</title>
+<meta name="description" content="Five quotes from famous films a day. Do you know which film each one comes from?">
+<meta property="og:title" content="Which film is it?">
+<meta property="og:description" content="Five quotes from famous films a day. Do you know which film each one comes from?">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#9c1428">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
@@ -20,6 +20,7 @@ main{max-width:780px;margin:auto;padding:22px 16px 48px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px}
 h1{font:700 clamp(32px,6vw,46px)/1.05 Literata,Georgia,serif;margin:0}
 header p{margin:0}
+.lang{display:flex;gap:4px;margin:0 0 10px;justify-content:flex-end}.lang button{min-height:44px;padding:6px 12px;border:0;color:inherit;font-weight:500}.lang [aria-pressed=true]{background:var(--deep);font-weight:700}.lang :focus-visible{outline-color:#fff}
 #shelf{--hole:repeating-linear-gradient(90deg,transparent 0 7px,#fff3ef 7px 17px,transparent 17px 24px);display:flex;gap:6px;height:164px;margin-top:20px;padding:24px 8px;border-radius:6px 6px 0 0;background:var(--hole) 0 8px/100% 9px no-repeat,var(--hole) 0 calc(100% - 8px)/100% 9px no-repeat,var(--deep)}
 .sp{flex:1;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#ffffff14;border:2px dashed #ffffff66;font-weight:700;font-size:24px;overflow:hidden}
 .sp.now{border:3px solid var(--sun)}
@@ -49,61 +50,101 @@ h2{font:700 clamp(26px,5vw,36px)/1.1 Literata,Georgia,serif;margin:4px 0 6px}
 footer{margin-top:20px;font-size:15px}footer p{margin:0 0 6px;max-width:68ch}
 @media(max-width:480px){#shelf{height:146px}.sp.done span{font-size:13px;max-height:88px}}
 </style></head><body><main>
-<header><h1>¿De qué película es?</h1><p id="day"></p></header>
-<div id="shelf" role="img" aria-label="Tira de película con el progreso de la ronda"></div>
+<div class="lang" id="lang" role="group" aria-label="Language"><button lang="en" aria-pressed="true">English</button><button lang="es" aria-pressed="false">Español</button></div>
+<header><h1 id="h1">Which film is it?</h1><p id="day"></p></header>
+<div id="shelf" role="img" aria-label="Film strip showing your progress in the round"></div>
 <section id="card"></section>
-<footer><p>Sin ayuda ganas 100 puntos. Cada pista o fallo resta 25, y con las cuatro opciones a la vista el acierto vale 25.</p>
-<p>Hay 200 frases de 164 películas. Las extranjeras están en español y pueden variar respecto al doblaje; al responder verás la frase original.</p></footer>
+<footer><p id="pie1"></p>
+<p id="pie2"></p></footer>
 <div id="juegos"></div>
 </main>
 <script async src="https://libros.irreflexiones.com/juegos.js" onerror="document.getElementById('juegos').style.display='none'"></script>
 <script src="frases.js"></script>
+<script src="frases-en.js"></script>
 <script>{
 const $=i=>document.getElementById(i),card=$('card'),N=5;
 const d0=new Date(),today=Math.round((Date.UTC(d0.getFullYear(),d0.getMonth(),d0.getDate())-Date.UTC(2026,11,28))/864e5);
 const mod=(a,b)=>(a%b+b)%b,load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const fresh=(r,p)=>({day:today,r,practice:p,i:0,lv:0,pts:[],ans:false,ok:false});
+const T={
+en:{titulo:'Which film is it?',
+ desc:'Five quotes from famous films a day. Do you know which film each one comes from?',
+ tira:'Film strip showing your progress in the round',
+ pie2:'There are 194 quotes from 158 films, almost all in the original English. Once you answer, you will see who says each one.',
+ campo:'Title of the film',
+ autor:'Right director. Now, which film?',
+ rangos:['Total film buff','Proper film fan','Here for the popcorn','Some classics to catch up on'],
+ fecha:'en-GB',idioma:'Language',pie1:'Get it unaided and you score 100 points. Each clue or wrong answer costs 25, and with the four options showing, a right answer is worth 25.',
+ practica:'Practice round',hoy:"Today's round, ",frase:(i,n)=>`Quote ${i} of ${n}`,llevas:'Total: ',vale:'Worth ',puntos:n=>n+' points',
+ bien:n=>`Correct! +${n} points`,mal:'Not this time. It was:',sig:'Next quote',ver:'See your result',comprobar:'Check',pista:'Give me a clue',cuatro:'Show 4 options',
+ no:v=>`“${v}” isn't it.`,otra:' Here is a clue.',elige:' Choose one of these four.',de500:' out of 500',nocuenta:"Practice doesn't count towards your streak.",
+ racha:n=>`Streak: ${n} ${n===1?'day':'days'}. `,manana:'Five more quotes tomorrow.',copiar:'Copy result',copiado:'Copied.',mas:'Practise another round',
+ nota:b=>[`Who says it? ${b.n} `+(b.v?`Original: “${b.v}” `:''),'https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(`${b.t} ${b.y} film`),'Look the film up on Wikipedia']},
+es:{titulo:'¿De qué película es?',
+ desc:'Cinco frases de películas famosas al día. ¿Sabes de qué película es cada una?',
+ tira:'Tira de película con el progreso de la ronda',
+ pie2:'Hay 200 frases de 164 películas. Las extranjeras están en español y pueden variar respecto al doblaje; al responder verás la frase original.',
+ campo:'Título de la película',
+ autor:'La dirección es correcta. ¿Y la película?',
+ rangos:['Rata de filmoteca','Buen cinéfilo','Público de palomitas','Hay clásicos pendientes'],
+ fecha:'es-ES',idioma:'Idioma',pie1:'Sin ayuda ganas 100 puntos. Cada pista o fallo resta 25, y con las cuatro opciones a la vista el acierto vale 25.',
+ practica:'Ronda de práctica',hoy:'Ronda de hoy, ',frase:(i,n)=>`Frase ${i} de ${n}`,llevas:'Llevas ',vale:'Vale ',puntos:n=>n+' puntos',
+ bien:n=>`¡Acertaste! +${n} puntos`,mal:'Esta vez no. Era:',sig:'Siguiente frase',ver:'Ver resultado',comprobar:'Comprobar',pista:'Dame una pista',cuatro:'Ver 4 opciones',
+ no:v=>`«${v}» no es.`,otra:' Aquí tienes una pista.',elige:' Elige entre estas cuatro.',de500:' de 500',nocuenta:'La práctica no cuenta para la racha.',
+ racha:n=>`Racha: ${n} ${n===1?'día':'días'}. `,manana:'Mañana hay otras cinco frases.',copiar:'Copiar resultado',copiado:'Copiado.',mas:'Practicar otra ronda',
+ nota:b=>[`¿Quién lo dice? ${b.n} `+(b.v&&b.v!==b.q?`Original: «${b.v}» `:''),'https://es.wikipedia.org/w/index.php?search='+encodeURIComponent(`${b.t} película ${b.y}`),'Buscar la película en Wikipedia']}};
+// Cada idioma tiene su mazo, su ronda guardada y su primer día; la racha es común.
+const MAZO={en:{L:PELIS_EN,F:FRASES_EN,k:'peliculas-hoy-1-en',d:3},es:{L:PELIS,F:FRASES,k:'peliculas-hoy-1',d:0}};
+const pide=new URLSearchParams(location.search).get('lang');
+let id=[pide,load('idioma')].find(x=>x==='en'||x==='es')||'en',t=T[id],m=MAZO[id];
 let s,msg='';
-const TONO=['#c8321f','#0b7a75','#8a4b08','#6b2a86','#33506b','#a3194b','#4f5d1a','#7d1020','#1f6b3a','#5b3a1e'],IDS=Object.keys(PELIS);
-const book=i=>{const f=FRASES[mod(s.r*N+i,FRASES.length)],l=PELIS[f.b];return{...l,...f,k:l.k,c:[l.c,f.c],h:TONO[IDS.indexOf(f.b)%TONO.length]}};
-const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w&&!/^(el|la|los|las|un|una|de|del|y|en|the|of)$/.test(w)).join(' ');
+const TONO=['#c8321f','#0b7a75','#8a4b08','#6b2a86','#33506b','#a3194b','#4f5d1a','#7d1020','#1f6b3a','#5b3a1e'];
+const book=i=>{const f=m.F[mod(s.r*N+i,m.F.length)],l=m.L[f.b],o=PELIS_EN[f.b];return{...l,...f,k:[...(l.k||[]),...(o?[o.t]:[])],c:[l.c,f.c],h:TONO[Object.keys(m.L).indexOf(f.b)%TONO.length]}};
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w&&!/^(el|la|los|las|un|una|de|del|y|en|the|of|a|an|and)$/.test(w)).join(' ');
 const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
-const near=(g,t)=>{t=norm(t);return !!g&&dist(g,t)<=(/^\d+$/.test(t)?0:Math.floor(t.length/6))};
+const near=(g,x)=>{x=norm(x);return !!g&&dist(g,x)<=(/^\d+$/.test(x)?0:Math.floor(x.length/6))};
 const shuffle=(b)=>{const l=[[b.t,b.a],...b.o],k=mod(b.q.length*7+b.t.length,4);[l[0],l[k]]=[l[k],l[0]];return l};
 const worth=()=>[100,75,50,25][s.lv];
 function finish(ok){s.ans=true;s.ok=ok;s.pts.push(ok?worth():0);
  if(!s.practice&&s.pts.length===N){const h=load('peliculas-racha')||{n:0,last:null};if(h.last!==s.day)save('peliculas-racha',{n:h.last===s.day-1?h.n+1:1,last:s.day})}
  msg='';keep();draw('next')}
-function keep(){if(!s.practice)save('peliculas-hoy-1',s)}
-function help(m){s.lv++;msg=m||'';keep();draw(s.lv===3?'opt0':'guess')}
+function keep(){if(!s.practice)save(m.k,s)}
+function help(x){s.lv++;msg=x||'';keep();draw(s.lv===3?'opt0':'guess')}
 function guess(v){const g=norm(v),b=book(s.i);if(!g)return;
- if([b.t,...(b.k||[])].some(t=>near(g,t)))return finish(true);
- const au=norm(b.a);if(b.a!=='Anónimo'&&(near(g,au)||g===au.split(' ').pop())){msg='La dirección es correcta. ¿Y la película?';return draw('guess')}
- help(`«${v.trim()}» no es.`+(s.lv<2?' Aquí tienes una pista.':' Elige entre estas cuatro.'))}
-const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+ if([b.t,...(b.k||[])].some(x=>near(g,x)))return finish(true);
+ const au=norm(b.a);if(!/^An[oó]n/.test(b.a)&&(near(g,au)||g===au.split(' ').pop())){msg=t.autor;return draw('guess')}
+ help(t.no(v.trim())+(s.lv<2?t.otra:t.elige))}
+const el=(tag,p={},...k)=>{const e=Object.assign(document.createElement(tag),p);e.append(...k);return e};
 function shelf(){$('shelf').replaceChildren(...Array.from({length:N},(_,i)=>{const dn=i<s.pts.length,b=book(i),e=el('div',{className:'sp '+(dn?'done':i===s.i?'now':'')},el('span',{textContent:dn?b.t:i+1}));if(dn)e.style.background=s.pts[i]?b.h:'#596080';return e}))}
-function draw(f){shelf();$('day').textContent=s.practice?'Ronda de práctica':'Ronda de hoy, '+d0.toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+function draw(f){shelf();$('day').textContent=s.practice?t.practica:t.hoy+d0.toLocaleDateString(t.fecha,{day:'numeric',month:'long'});
  card.replaceChildren();if(s.i>=N)return end(f);
  const b=book(s.i),sum=s.pts.reduce((a,c)=>a+c,0);
- card.append(el('div',{className:'top'},el('span',{textContent:`Frase ${s.i+1} de ${N}`}),el('span',{},s.ans?'Llevas ':'Vale ',el('b',{textContent:(s.ans?sum:worth())+' puntos'}))),el('blockquote',{textContent:b.q}));
- if(s.ans){card.append(el('p',{className:'res '+(s.ok?'good':'bad'),textContent:s.ok?`¡Acertaste! +${s.pts[s.pts.length-1]} puntos`:'Esta vez no. Era:'}),el('h2',{textContent:b.t}),el('p',{textContent:`${b.a}, ${b.y}`,style:'margin:0'}));
-  const n=el('p',{className:'note',textContent:`¿Quién lo dice? ${b.n} `+(b.v&&b.v!==b.q?`Original: «${b.v}» `:'')});n.append(el('a',{href:'https://es.wikipedia.org/w/index.php?search='+encodeURIComponent(`${b.t} película ${b.y}`),target:'_blank',rel:'noopener',textContent:'Buscar la película en Wikipedia'}));
-  card.append(n,el('button',{id:'next',className:'main',textContent:s.i<N-1?'Siguiente frase':'Ver resultado',onclick(){s.i++;s.lv=0;s.ans=false;keep();draw(s.i<N?'guess':'share')}}))}
+ card.append(el('div',{className:'top'},el('span',{textContent:t.frase(s.i+1,N)}),el('span',{},s.ans?t.llevas:t.vale,el('b',{textContent:t.puntos(s.ans?sum:worth())}))),el('blockquote',{textContent:b.q}));
+ if(s.ans){card.append(el('p',{className:'res '+(s.ok?'good':'bad'),textContent:s.ok?t.bien(s.pts[s.pts.length-1]):t.mal}),el('h2',{textContent:b.t}),el('p',{textContent:`${b.a}, ${b.y}`,style:'margin:0'}));
+  const [tx,href,lk]=t.nota(b),n=el('p',{className:'note',textContent:tx});n.append(el('a',{href,target:'_blank',rel:'noopener',textContent:lk}));
+  card.append(n,el('button',{id:'next',className:'main',textContent:s.i<N-1?t.sig:t.ver,onclick(){s.i++;s.lv=0;s.ans=false;keep();draw(s.i<N?'guess':'share')}}))}
  else{if(s.lv)card.append(el('ul',{className:'clues'},...b.c.slice(0,Math.min(s.lv,2)).map(c=>el('li',{textContent:c}))));
-  if(s.lv<3){const inp=el('input',{id:'guess',placeholder:'Título de la película',autocomplete:'off',ariaLabel:'Título de la película'});
-   card.append(el('form',{onsubmit(e){e.preventDefault();guess(inp.value)}},inp,el('button',{className:'main',textContent:'Comprobar'})),
-   el('div',{className:'help'},...(s.lv<2?[el('button',{id:'clue',textContent:'Dame una pista',onclick:()=>help()})]:[]),el('button',{id:'four',textContent:'Ver 4 opciones',onclick(){s.lv=2;help()}})))}
-  else card.append(el('div',{className:'opts'},...shuffle(b).map((o,i)=>{const[t,a]=o;return el('button',{id:'opt'+i,onclick:()=>finish(t===b.t)},t,el('small',{textContent:a}))})));
+  if(s.lv<3){const inp=el('input',{id:'guess',placeholder:t.campo,autocomplete:'off',ariaLabel:t.campo});
+   card.append(el('form',{onsubmit(e){e.preventDefault();guess(inp.value)}},inp,el('button',{className:'main',textContent:t.comprobar})),
+   el('div',{className:'help'},...(s.lv<2?[el('button',{id:'clue',textContent:t.pista,onclick:()=>help()})]:[]),el('button',{id:'four',textContent:t.cuatro,onclick(){s.lv=2;help()}})))}
+  else card.append(el('div',{className:'opts'},...shuffle(b).map((o,i)=>{const[x,a]=o;return el('button',{id:'opt'+i,onclick:()=>finish(x===b.t)},x,el('small',{textContent:a}))})));
   card.append(el('p',{id:'msg',role:'status',textContent:msg}))}
  if(f)$(f)?.focus({preventScroll:true})}
 function end(f){const sum=s.pts.reduce((a,c)=>a+c,0),h=load('peliculas-racha');
- const sq=s.pts.map(p=>({100:'🟩',75:'🟨',50:'🟧',25:'🟥'}[p]||'⬛')).join(''),txt=`¿De qué película es? ${sum}/500\n${sq}`;
+ const sq=s.pts.map(p=>({100:'🟩',75:'🟨',50:'🟧',25:'🟥'}[p]||'⬛')).join(''),txt=`${t.titulo} ${sum}/500\n${sq}`;
  const say=el('p',{id:'msg',role:'status'});
- card.append(el('p',{className:'res',textContent:sum>=400?'Rata de filmoteca':sum>=250?'Buen cinéfilo':sum>=100?'Público de palomitas':'Hay clásicos pendientes'}),el('p',{className:'score'},sum+'',el('small',{textContent:' de 500'})),
- el('p',{style:'margin:0',textContent:s.practice?'La práctica no cuenta para la racha.':h?`Racha: ${h.n} ${h.n===1?'día':'días'}. Mañana hay otras cinco frases.`:'Mañana hay otras cinco frases.'}),
+ card.append(el('p',{className:'res',textContent:t.rangos[sum>=400?0:sum>=250?1:sum>=100?2:3]}),el('p',{className:'score'},sum+'',el('small',{textContent:t.de500})),
+ el('p',{style:'margin:0',textContent:s.practice?t.nocuenta:(h?t.racha(h.n):'')+t.manana}),
  el('ul',{className:'list'},...s.pts.map((p,i)=>el('li',{},el('span',{textContent:book(i).t}),el('b',{textContent:p})))),
- el('div',{className:'help'},el('button',{id:'share',className:'main',textContent:'Copiar resultado',async onclick(){try{await navigator.clipboard.writeText(txt);say.textContent='Copiado.'}catch{say.textContent=txt}}}),el('button',{id:'again',textContent:'Practicar otra ronda',onclick(){s=fresh(s.r+1,true);msg='';draw('guess')}})),say);
+ el('div',{className:'help'},el('button',{id:'share',className:'main',textContent:t.copiar,async onclick(){try{await navigator.clipboard.writeText(txt);say.textContent=t.copiado}catch{say.textContent=txt}}}),el('button',{id:'again',textContent:t.mas,onclick(){s=fresh(s.r+1,true);msg='';draw('guess')}})),say);
  if(f)$(f)?.focus({preventScroll:true})}
-function start(d){const l=load('peliculas-hoy-1');s=d&&d.s&&d.s.day===today?d.s:l&&l.day===today?l:fresh(today,false);draw();if(d&&d.v&&$('guess'))$('guess').value=d.v}
+function start(){t=T[id];m=MAZO[id];msg='';
+ document.documentElement.lang=id;document.title=t.titulo;document.querySelector('meta[name=description]').content=t.desc;
+ $('h1').textContent=t.titulo;$('pie1').textContent=t.pie1;$('pie2').textContent=t.pie2;$('shelf').ariaLabel=t.tira;$('lang').ariaLabel=t.idioma;
+ for(const b of $('lang').children)b.ariaPressed=String(b.lang===id);
+ const l=load(m.k);s=l&&l.day===today?l:fresh(today-m.d,false);draw()}
+for(const b of $('lang').children)b.onclick=()=>{if(b.lang===id)return;id=b.lang;save('idioma',id);start()};
+if(id===pide)save('idioma',id);
+if(pide)try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
 start();
 }</script></body></html>
