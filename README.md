@@ -6,7 +6,7 @@ Es una web estática, sin compilación, servidor ni cookies. El progreso y la ra
 
 - **Probarlo en local:** abre `index.html`.
 - **Añadir frases:** edita `frases.js` (español) y `frases-en.js` (inglés). Son dos mazos independientes, pero cada obra lleva la misma clave en los dos. Los campos están explicados en sus comentarios. Cada cinco frases seguidas forman una ronda.
-- **Aspecto:** `ink.css` e `ink.js`, los mismos dos archivos en todos los juegos de Iramala.
+- **Aspecto:** `ink.css` e `ink.js`, los mismos dos archivos en todos los juegos de Iramala Games.
 - **Idioma:** los textos de la página están en `T`, en `index.html`. `?lang=es` o `?lang=en` abre un idioma concreto; la elección se guarda en el navegador.
 - **Contenido:** solo frases cortas, con la película, la dirección y quién las dice. Las películas tienen derechos: no añadas diálogos largos, imágenes, carteles ni audio.
 - **Publicarlo:** Settings > Pages > Deploy from a branch > `main` / root.
