@@ -49,8 +49,9 @@ h2{font-size:clamp(30px,7.4vw,46px);margin:6px 0 10px}
 .list{list-style:none;padding:0;margin:18px 0}.list li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:2px solid #1f49d84d}
 .list b{font:400 20px/1.3 var(--slab);color:var(--blue)}
 footer{margin-top:24px;font-size:15px}footer p{margin:0 0 6px;max-width:68ch}
+#brand{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
 </style></head><body><main>
-<div class="bar"><div class="brand">Iramala Games</div><div class="lang" id="lang" role="group" aria-label="Language"><button lang="en" aria-pressed="true">English</button><button lang="es" aria-pressed="false">Español</button></div></div>
+<div class="bar"><a class="brand" id="brand" href="https://iramala.com/">Iramala Games</a><div class="lang" id="lang" role="group" aria-label="Language"><button lang="en" aria-pressed="true">English</button><button lang="es" aria-pressed="false">Español</button></div></div>
 <header><h1 id="h1">Which film is it?</h1><p id="day"></p></header>
 <div id="shelf" role="img" aria-label="Film strip showing your progress in the round"></div>
 <section id="card"></section>
@@ -140,10 +141,12 @@ function end(f){const sum=s.pts.reduce((a,c)=>a+c,0),h=load('peliculas-racha');
  el('div',{className:'help'},el('button',{id:'share',className:'main',textContent:t.copiar,async onclick(){try{await navigator.clipboard.writeText(txt);say.textContent=t.copiado}catch{say.textContent=txt}}}),el('button',{id:'again',textContent:t.mas,onclick(){s=fresh(s.r+1,true);msg='';draw('guess')}})),say);
  if(f)$(f)?.focus({preventScroll:true})}
 function start(){t=T[id];m=MAZO[id];msg='';
- document.documentElement.lang=id;document.title=t.titulo;document.querySelector('meta[name=description]').content=t.desc;
+ document.documentElement.lang=id;document.title=t.titulo;document.querySelector('meta[name=description]').content=t.desc;$('brand').href='https://iramala.com/'+(id==='es'?'?lang=es':'');
  $('h1').textContent=t.titulo;$('pie1').textContent=t.pie1;$('pie2').textContent=t.pie2;$('shelf').ariaLabel=t.tira;$('lang').ariaLabel=t.idioma;
  for(const b of $('lang').children)b.ariaPressed=String(b.lang===id);
  const l=load(m.k);s=l&&l.day===today?l:fresh(today-m.d,false);draw()}
+// Back to the home page. A round that is not saved asks first.
+$('brand').addEventListener('click',e=>{if(s.practice&&s.pts.length<N&&!confirm(id==='es'?'¿Salir de esta ronda? No se guardará.':'Leave this round? It won’t be saved.'))e.preventDefault()});
 for(const b of $('lang').children)b.onclick=()=>{if(b.lang===id)return;id=b.lang;save('idioma',id);start()};
 if(id===pide)save('idioma',id);
 if(pide)try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
