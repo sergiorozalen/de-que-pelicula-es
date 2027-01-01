@@ -106,6 +106,7 @@ const near=(g,x)=>{x=norm(x);return !!g&&dist(g,x)<=(/^\d+$/.test(x)?0:Math.floo
 const shuffle=(b)=>{const l=[[b.t,b.a],...b.o],k=mod(b.q.length*7+b.t.length,4);[l[0],l[k]]=[l[k],l[0]];return l};
 const worth=()=>[100,75,50,25][s.lv];
 function finish(ok){s.ans=true;s.ok=ok;s.pts.push(ok?worth():0);
+ if(!s.practice){if(s.pts.length===1)window.IRAMALA?.count?.('start');if(s.pts.length===N)window.IRAMALA?.count?.('finish');}
  if(!s.practice&&s.pts.length===N){const h=load('peliculas-racha')||{n:0,last:null};if(h.last!==s.day)save('peliculas-racha',{n:h.last===s.day-1?h.n+1:1,last:s.day})}
  msg='';keep();draw('next')}
 function keep(){if(!s.practice)save(m.k,s)}
